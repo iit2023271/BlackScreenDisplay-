@@ -106,7 +106,7 @@ No Gradle, no libraries, no dependencies — plain `aapt2` + `javac` + `d8` + `z
 **Requirements:** JDK 17, Android SDK 34 (`platforms/android-34`, `build-tools/34.0.0`).
 
 ```sh
-git clone <this-repo-url>
+git clone https://github.com/iit2023271/BlackScreenDisplay-.git
 cd BlackScreenDisplay
 ```
 
