@@ -67,7 +67,7 @@ Sometimes you need to show words to someone without saying them out loud, or rea
 
 ## 🎬 Demo video
 
-<!-- DEMO_VIDEO_URL -->
+https://github.com/user-attachments/assets/9c132a17-2b4a-48a9-94bc-9a7fdb8afe5e
 
 A recreated walkthrough of the editor, the controls, tap-to-advance display, and the hide button. Also attached to the latest release if you want to download it.
 
