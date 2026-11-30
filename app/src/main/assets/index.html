@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Black Screen Display</title>
+<style>
+  :root{--bg:#0f1115;--card:#181c23;--line:#262c38;--txt:#f2f4f8;--muted:#9aa4b5;--accent:#ffffff;--btn:#232936;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}
+  body{padding-bottom:300px;}
+  #previewDock{position:fixed;left:0;right:0;bottom:calc(80px + env(safe-area-inset-bottom));z-index:19;background:rgba(15,17,21,.98);border-top:1px solid var(--line);padding:8px 14px 10px;}
+  #previewDock .pd-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:600;margin-bottom:6px;}
+  #previewDock .preview{min-height:88px;padding:14px;}
+  header{padding:20px 18px 8px;}
+  header h1{font-size:20px;margin:0 0 4px;font-weight:700;letter-spacing:.2px;}
+  header p{margin:0;color:var(--muted);font-size:13px;line-height:1.45;}
+  .wrap{padding:10px 14px;max-width:720px;margin:0 auto;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;}
+  .card h2{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0 0 12px;font-weight:600;}
+  textarea{width:100%;min-height:150px;background:#0b0d11;color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:16px;line-height:1.55;resize:vertical;outline:none;}
+  textarea:focus{border-color:#4a5568;}
+  .row{display:flex;align-items:center;gap:10px;}
+  .row.space{justify-content:space-between;}
+  .meta{color:var(--muted);font-size:12px;margin-top:8px;}
+  label.lab{font-size:15px;font-weight:600;}
+  .val{font-size:14px;color:var(--muted);min-width:74px;text-align:right;font-variant-numeric:tabular-nums;}
+  input[type=range]{width:100%;accent-color:#fff;height:32px;}
+  .stepper{display:flex;gap:8px;align-items:center;}
+  .stepbtn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--btn);color:#fff;font-size:20px;line-height:1;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+  .chip{border:1px solid var(--line);background:var(--btn);color:var(--txt);border-radius:999px;padding:7px 13px;font-size:13px;}
+  .chip.on{background:#fff;color:#000;border-color:#fff;font-weight:700;}
+  select{width:100%;background:#0b0d11;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:11px;font-size:15px;}
+  .preview{background:#000;border-radius:12px;min-height:120px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#fff;word-break:break-word;}
+  .btn{border:1px solid var(--line);background:var(--btn);color:#fff;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:600;}
+  .btn.light{background:#fff;color:#000;border-color:#fff;}
+  .memitem{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:#0b0d11;}
+  .memitem .snip{font-size:14px;line-height:1.5;max-height:63px;overflow:hidden;}
+  .memitem .mmeta{color:var(--muted);font-size:12px;margin:6px 0 10px;}
+  .empty{color:var(--muted);font-size:14px;padding:8px 2px;}
+  #startbar{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:rgba(15,17,21,.97);border-top:1px solid var(--line);z-index:20;}
+  #startBtn{width:100%;padding:16px;font-size:17px;border-radius:14px;background:#fff;color:#000;border:none;font-weight:800;letter-spacing:.02em;}
+  .hint{font-size:13px;color:var(--muted);line-height:1.6;}
+  .hint b{color:var(--txt);}
+  /* DISPLAY MODE: full screen black, ONLY white text, nothing else. */
+  #display{position:fixed;inset:0;background:#000;display:none;z-index:100;touch-action:none;user-select:none;-webkit-user-select:none;}
+  #display.on{display:flex;align-items:center;justify-content:center;}
+  #dtext{color:#fff;text-align:center;padding:6vw;line-height:1.35;font-weight:600;word-break:break-word;max-width:100%;}
+  #dtext.fade{animation:fade .35s ease;}
+  #dtext.slide{animation:slide .35s ease;}
+  #hideBtn{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(255,255,255,.12);color:#fff;display:none;align-items:center;justify-content:center;padding:0;touch-action:none;z-index:5;}
+  #hideBtn .dot{width:38%;height:38%;border-radius:50%;background:#fff;pointer-events:none;}
+  #hideBtn:active{background:rgba(255,255,255,.28);}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  @keyframes slide{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="editor">
+  <header>
+    <h1>Black Screen Display</h1>
+    <p>Type your text, set how it should look, then press Start. The screen goes fully black with only your text in white.</p>
+  </header>
+  <div class="wrap">
+    <div class="card">
+      <h2>Your text</h2>
+      <textarea id="text" placeholder="Type or paste your text here..."></textarea>
+      <div class="row space">
+        <div class="meta" id="counts">0 words</div>
+        <div class="row">
+          <button class="btn" id="exampleBtn" type="button">Example</button>
+          <button class="btn" id="clearBtn" type="button">Clear</button>
+        </div>
+      </div>
+      <div style="height:10px"></div>
+      <button class="btn light" id="saveBtn" type="button" style="width:100%">Save to memory</button>
+    </div>
+
+    <div class="card">
+      <h2>Font size</h2>
+      <div class="row space"><span class="lab">Size</span><span class="val" id="fontVal"></span></div>
+      <div class="row"><button class="stepbtn" data-step="font:-4" type="button">−</button><input type="range" id="font" min="20" max="200" step="2"><button class="stepbtn" data-step="font:4" type="button">+</button></div>
+      <div class="chips" id="fontChips"></div>
+    </div>
+
+    <div class="card">
+      <h2>Words per tap</h2>
+      <div class="row space"><span class="lab">Text length shown</span><span class="val" id="wordsVal"></span></div>
+      <div class="row"><button class="stepbtn" data-step="words:-1" type="button">−</button><input type="range" id="words" min="1" max="40" step="1"><button class="stepbtn" data-step="words:1" type="button">+</button></div>
+      <div class="chips" id="wordsChips"></div>
+      <div class="meta" id="segCount"></div>
+    </div>
+
+    <div class="card">
+      <h2>Brightness</h2>
+      <div class="row space"><span class="lab">Brightness</span><span class="val" id="brightVal"></span></div>
+      <div class="row"><button class="stepbtn" data-step="bright:-5" type="button">−</button><input type="range" id="bright" min="5" max="100" step="1"><button class="stepbtn" data-step="bright:5" type="button">+</button></div>
+      <div class="chips" id="brightChips"></div>
+    </div>
+
+    <div class="card">
+      <h2>Hide button — makes the text vanish</h2>
+      <p class="hint" style="margin-top:0">On the black screen, a small round button appears. <b>Drag it</b> to move it anywhere — it remembers its place. <b>Tap it</b> and everything vanishes: the text <i>and</i> the button, leaving a pure black screen. Then <b>tap the black screen</b> (or press Back) and your text comes back at the same place, so you can continue with the other texts.</p>
+      <div class="row space"><span class="lab">Show hide button</span></div>
+      <select id="hideOn">
+        <option value="yes">Yes — show the hide button</option>
+        <option value="no">No — text only, no button</option>
+      </select>
+      <div style="height:12px"></div>
+      <div class="row space"><span class="lab">Button size</span><span class="val" id="hideSizeVal"></span></div>
+      <div class="row"><button class="stepbtn" data-step="hsize:-4" type="button">−</button><input type="range" id="hideSize" min="28" max="76" step="2"><button class="stepbtn" data-step="hsize:4" type="button">+</button></div>
+      <div style="height:8px"></div>
+      <div class="row space"><span class="lab">Button visibility</span><span class="val" id="hideOpacityVal"></span></div>
+      <div class="row"><button class="stepbtn" data-step="hopacity:-5" type="button">−</button><input type="range" id="hideOpacity" min="10" max="100" step="5"><button class="stepbtn" data-step="hopacity:5" type="button">+</button></div>
+      <div style="height:10px"></div>
+      <button class="btn" id="hideResetBtn" type="button" style="width:100%">Reset button position to bottom-right</button>
+    </div>
+
+    <div class="card">
+      <h2>How text appears</h2>
+      <select id="effect">
+        <option value="instant">Instant</option>
+        <option value="fade">Fade in</option>
+        <option value="slide">Slide in</option>
+        <option value="type">Typewriter</option>
+      </select>
+    </div>
+
+    <div class="card">
+      <h2>Memory — previous texts (<span id="memCount">0/5</span>)</h2>
+      <div id="memList"></div>
+    </div>
+
+    <div class="card">
+      <h2>How to use on the black screen</h2>
+      <p class="hint"><b>Tap right side</b> — next text &nbsp;·&nbsp; <b>Tap left side</b> — previous text<br>
+      <b>Swipe left / right</b> — next / previous<br>
+      <b>Hide button</b> — drag it to move it, tap it to make the text and the button vanish into a pure black screen. Tap the black screen to bring your text back and continue.<br>
+      <b>Exit</b> — hold anywhere for 1 second, or tap the top centre of the screen. After the last text, tapping right also exits.<br>
+      Apart from your text and the small hide button (which you can turn off), nothing else is shown on the black screen.</p>
+    </div>
+  </div>
+  <div id="previewDock"><div class="pd-head"><span>Preview — always visible</span><span id="segDock"></span></div><div class="preview" id="preview">Your first segment will appear here</div></div>
+  <div id="startbar"><button id="startBtn" type="button">▶ Start Display</button></div>
+</div>
+
+<div id="display"><div id="dtext"></div><button id="hideBtn" type="button" aria-label="Hide text"><span class="dot"></span></button></div>
+
+<script>
+(function(){
+  "use strict";
+  var $=function(id){return document.getElementById(id);};
+  var FONT_PRESETS=[24,36,48,64,84,110,150,200];
+  var WORD_PRESETS=[1,3,5,8,12,18,25,40];
+  var BRIGHT_PRESETS=[5,15,25,40,55,75,100];
+  var S={font:64,words:5,bright:100,effect:"fade",hideOn:true,hideSize:44,hideOpacity:55,hideX:0.84,hideY:0.82};
+  try{var s=JSON.parse(localStorage.getItem("bsd_settings")||"null"); if(s){S.font=clamp(s.font||64,20,200);S.words=clamp(s.words||5,1,40);S.bright=clamp(s.bright||100,5,100);S.effect=s.effect||"fade"; if(typeof s.hideOn==="boolean")S.hideOn=s.hideOn; S.hideSize=clamp(s.hideSize||44,28,76); S.hideOpacity=clamp(s.hideOpacity==null?55:s.hideOpacity,10,100); if(typeof s.hideX==="number")S.hideX=Math.max(0,Math.min(1,s.hideX)); if(typeof s.hideY==="number")S.hideY=Math.max(0,Math.min(1,s.hideY));}}catch(e){}
+  function clamp(v,a,b){v=+v; if(isNaN(v))v=a; return Math.max(a,Math.min(b,v));}
+  function saveSettings(){try{localStorage.setItem("bsd_settings",JSON.stringify(S));}catch(e){}}
+  function wordsOf(t){return (t||"").trim().split(/\s+/).filter(Boolean);}
+  function segments(){var w=wordsOf($("text").value);var out=[];for(var i=0;i<w.length;i+=S.words){out.push(w.slice(i,i+S.words).join(" "));}return out;}
+  function history(){try{return JSON.parse(localStorage.getItem("bsd_history")||"[]");}catch(e){return[];}}
+  function setHistory(h){try{localStorage.setItem("bsd_history",JSON.stringify(h.slice(0,5)));}catch(e){}}
+  function addHistory(t){t=(t||"").trim(); if(!t)return; var h=history().filter(function(x){return x.text!==t;}); h.unshift({text:t,ts:Date.now()}); setHistory(h); renderHistory();}
+  function chips(el,presets,cur,fmt,fn){el.innerHTML="";presets.forEach(function(p){var b=document.createElement("button");b.type="button";b.className="chip"+(p===cur?" on":"");b.textContent=fmt(p);b.onclick=function(){fn(p);};el.appendChild(b);});}
+  function render(){
+    $("font").value=S.font; $("words").value=S.words; $("bright").value=S.bright; $("effect").value=S.effect;
+    $("fontVal").textContent=S.font+" px"; $("wordsVal").textContent=S.words+(S.words===1?" word":" words"); $("brightVal").textContent=S.bright+" %";
+    chips($("fontChips"),FONT_PRESETS,S.font,function(p){return p+"px";},function(p){S.font=p;sync();});
+    chips($("wordsChips"),WORD_PRESETS,S.words,function(p){return p;},function(p){S.words=p;sync();});
+    chips($("brightChips"),BRIGHT_PRESETS,S.bright,function(p){return p+"%";},function(p){S.bright=p;sync();});
+    var w=wordsOf($("text").value); $("counts").textContent=w.length+(w.length===1?" word":" words");
+    var seg=segments(); $("segCount").textContent=w.length? seg.length+(seg.length===1?" segment":" segments")+" will be shown, one per tap." : "No text yet.";
+    $("segDock").textContent=w.length? ("Segment 1 of "+seg.length) : "";
+    $("hideOn").value=S.hideOn?"yes":"no"; $("hideSize").value=S.hideSize; $("hideOpacity").value=S.hideOpacity;
+    $("hideSizeVal").textContent=S.hideSize+" px"; $("hideOpacityVal").textContent=S.hideOpacity+" %";
+    var pv=$("preview"); pv.textContent=seg.length?seg[0]:"Your first segment will appear here";
+    pv.style.fontSize=Math.min(S.font,56)+"px";
+    var g=Math.round(255*S.bright/100); pv.style.color="rgb("+g+","+g+","+g+")";
+    saveSettings();
+  }
+  function sync(){render();}
+  function renderHistory(){
+    var h=history(); $("memCount").textContent=h.length+"/5"; var list=$("memList"); list.innerHTML="";
+    if(!h.length){list.innerHTML='<div class="empty">No saved texts yet. Your text saves here automatically when you press Start — only the latest 5 are kept.</div>';return;}
+    h.forEach(function(item,idx){
+      var d=document.createElement("div"); d.className="memitem";
+      var sn=document.createElement("div"); sn.className="snip"; sn.textContent=item.text; d.appendChild(sn);
+      var m=document.createElement("div"); m.className="mmeta"; var dt=new Date(item.ts);
+      m.textContent=wordsOf(item.text).length+" words · "+dt.toLocaleDateString()+" "+dt.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}); d.appendChild(m);
+      var r=document.createElement("div"); r.className="row";
+      var use=document.createElement("button"); use.className="btn light"; use.type="button"; use.textContent="Use this text";
+      use.onclick=function(){$("text").value=item.text; render(); window.scrollTo({top:0,behavior:"smooth"});};
+      var del=document.createElement("button"); del.className="btn"; del.type="button"; del.textContent="Delete";
+      del.onclick=function(){var hh=history(); hh.splice(idx,1); setHistory(hh); renderHistory();};
+      r.appendChild(use); r.appendChild(del); d.appendChild(r); list.appendChild(d);
+    });
+  }
+  $("font").oninput=function(){S.font=+this.value; render();};
+  $("words").oninput=function(){S.words=+this.value; render();};
+  $("bright").oninput=function(){S.bright=+this.value; render();};
+  $("effect").onchange=function(){S.effect=this.value; render();};
+  $("hideOn").onchange=function(){S.hideOn=this.value==="yes"; render();};
+  $("hideSize").oninput=function(){S.hideSize=+this.value; render();};
+  $("hideOpacity").oninput=function(){S.hideOpacity=+this.value; render();};
+  $("hideResetBtn").onclick=function(){S.hideX=0.84; S.hideY=0.82; render();};
+  $("text").oninput=function(){try{localStorage.setItem("bsd_current",$("text").value);}catch(e){} render();};
+  document.querySelectorAll("[data-step]").forEach(function(b){b.onclick=function(){var p=b.getAttribute("data-step").split(":");var k=p[0],d=+p[1];
+    if(k==="font")S.font=clamp(S.font+d,20,200); if(k==="words")S.words=clamp(S.words+d,1,40); if(k==="bright")S.bright=clamp(S.bright+d,5,100); if(k==="hsize")S.hideSize=clamp(S.hideSize+d,28,76); if(k==="hopacity")S.hideOpacity=clamp(S.hideOpacity+d,10,100); render();};});
+  $("clearBtn").onclick=function(){$("text").value=""; try{localStorage.removeItem("bsd_current");}catch(e){} render();};
+  $("exampleBtn").onclick=function(){$("text").value="Welcome everyone. Thank you for being here tonight. This is an example. Tap the right side to see the next part, and the left side to go back."; render();};
+  $("saveBtn").onclick=function(){addHistory($("text").value);};
+  try{var cur=localStorage.getItem("bsd_current"); if(cur)$("text").value=cur;}catch(e){}
+
+  /* ---------- Display mode ---------- */
+  var disp=$("display"), dtext=$("dtext"), hideBtn=$("hideBtn"), segs=[], idx=0, inDisplay=false, typeTimer=null, hidden=false;
+  function placeHideBtn(){
+    if(!S.hideOn||hidden||!inDisplay){hideBtn.style.display="none"; return;}
+    var sz=S.hideSize; hideBtn.style.width=sz+"px"; hideBtn.style.height=sz+"px";
+    hideBtn.style.opacity=(S.hideOpacity/100).toFixed(2); hideBtn.style.display="flex";
+    var maxL=Math.max(0,disp.clientWidth-sz), maxT=Math.max(0,disp.clientHeight-sz);
+    hideBtn.style.left=(S.hideX*maxL)+"px"; hideBtn.style.top=(S.hideY*maxT)+"px";
+  }
+  function hideAll(){ hidden=true; dtext.style.visibility="hidden"; hideBtn.style.display="none"; if(typeTimer)clearInterval(typeTimer); }
+  function showAll(){ hidden=false; dtext.style.visibility="visible"; showSeg(); placeHideBtn(); }
+  function bridge(){return window.AndroidBridge||null;}
+  function showSeg(){
+    var txt=segs[idx]||""; dtext.className=""; void dtext.offsetWidth;
+    /* Brightness shades the text exactly like the preview does — the phone's
+       screen brightness is NOT changed, so display matches preview exactly. */
+    var g=Math.round(255*S.bright/100); dtext.style.color="rgb("+g+","+g+","+g+")";
+    dtext.style.fontSize=S.font+"px";
+    if(S.effect==="type"){
+      var i=0; dtext.textContent=""; if(typeTimer)clearInterval(typeTimer);
+      var step=Math.max(1,Math.round(txt.length/45));
+      typeTimer=setInterval(function(){i+=step; dtext.textContent=txt.slice(0,i); if(i>=txt.length)clearInterval(typeTimer);},30);
+    }else{
+      dtext.textContent=txt; if(S.effect==="fade"||S.effect==="slide")dtext.className=S.effect;
+    }
+    fit();
+  }
+  function fit(){ /* shrink long segments so nothing is cut off */
+    var fs=S.font; dtext.style.fontSize=fs+"px";
+    var guard=0;
+    while((dtext.scrollHeight>disp.clientHeight||dtext.scrollWidth>disp.clientWidth)&&fs>18&&guard<90){fs-=4; dtext.style.fontSize=fs+"px"; guard++;}
+  }
+  function next(){ if(idx<segs.length-1){idx++; showSeg();} else { exitDisplay(); } }
+  function prev(){ if(idx>0){idx--; showSeg();} }
+  function startDisplay(){
+    var t=$("text").value.trim(); if(!t){alert("Please type some text first."); return;}
+    addHistory(t); segs=segments(); idx=0; inDisplay=true; hidden=false; dtext.style.visibility="visible"; disp.classList.add("on");
+    var b=bridge(); if(b){try{b.setDisplayMode(true); b.setBrightness(-1);}catch(e){}}
+    showSeg(); requestAnimationFrame(placeHideBtn);
+  }
+  function exitDisplay(){
+    inDisplay=false; hidden=false; dtext.style.visibility="visible"; hideBtn.style.display="none"; disp.classList.remove("on"); if(typeTimer)clearInterval(typeTimer);
+    var b=bridge(); if(b){try{b.setDisplayMode(false); b.setBrightness(-1);}catch(e){}}
+  }
+  window.__exitDisplay=exitDisplay; window.__inDisplay=function(){return inDisplay;};
+  window.__onBackPressed=function(){ if(!inDisplay)return; if(hidden){showAll(); return;} exitDisplay(); };
+  /* Hide button: drag to move (position is remembered), tap to vanish everything. */
+  var hbStart=null, hbMoved=false;
+  hideBtn.addEventListener("pointerdown",function(e){ e.stopPropagation(); hbStart={x:e.clientX,y:e.clientY,l:hideBtn.offsetLeft,t:hideBtn.offsetTop}; hbMoved=false;
+    try{hideBtn.setPointerCapture(e.pointerId);}catch(err){} });
+  hideBtn.addEventListener("pointermove",function(e){ if(!hbStart)return; var dx=e.clientX-hbStart.x, dy=e.clientY-hbStart.y;
+    if(Math.abs(dx)+Math.abs(dy)>8)hbMoved=true; if(!hbMoved)return;
+    var sz=S.hideSize, maxL=Math.max(0,disp.clientWidth-sz), maxT=Math.max(0,disp.clientHeight-sz);
+    var nl=Math.max(0,Math.min(maxL,hbStart.l+dx)), nt=Math.max(0,Math.min(maxT,hbStart.t+dy));
+    hideBtn.style.left=nl+"px"; hideBtn.style.top=nt+"px"; S.hideX=maxL?nl/maxL:0; S.hideY=maxT?nt/maxT:0; });
+  hideBtn.addEventListener("pointerup",function(e){ e.stopPropagation(); var wasDrag=hbMoved; hbStart=null; hbMoved=false; saveSettings(); if(!wasDrag)hideAll(); });
+  hideBtn.addEventListener("pointercancel",function(){hbStart=null; hbMoved=false;});
+  $("startBtn").onclick=startDisplay;
+
+  var pStart=null, longTimer=null, longFired=false;
+  disp.addEventListener("pointerdown",function(e){pStart={x:e.clientX,y:e.clientY,t:Date.now()}; longFired=false;
+    longTimer=setTimeout(function(){longFired=true; exitDisplay();},1000);});
+  disp.addEventListener("pointerup",function(e){
+    if(longTimer)clearTimeout(longTimer); if(longFired||!pStart)return;
+    if(hidden){ showAll(); pStart=null; return; }
+    var dx=e.clientX-pStart.x, dy=e.clientY-pStart.y;
+    if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)){ if(dx<0)next(); else prev(); pStart=null; return; }
+    if(Math.abs(dx)<14&&Math.abs(dy)<14){
+      var w=window.innerWidth,h=window.innerHeight;
+      if(e.clientY<h*0.16&&e.clientX>w*0.33&&e.clientX<w*0.67){exitDisplay(); pStart=null; return;}
+      if(e.clientX>=w/2)next(); else prev();
+    }
+    pStart=null;
+  });
+  disp.addEventListener("pointercancel",function(){if(longTimer)clearTimeout(longTimer); pStart=null;});
+  document.addEventListener("keydown",function(e){ if(!inDisplay)return;
+    if(e.key==="Escape")exitDisplay(); else if(hidden){showAll();} else if(e.key==="ArrowRight"||e.key===" ")next(); else if(e.key==="ArrowLeft")prev(); });
+  window.addEventListener("resize",function(){if(inDisplay){fit(); placeHideBtn();}});
+
+  render(); renderHistory();
+})();
+</script>
+</body>
+</html>
